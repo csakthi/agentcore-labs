@@ -1,7 +1,7 @@
 """Create the knowledge base for the labs, end to end. Usage: python lab0/create_kb.py
 
 It does what the console steps in the README do:
-  1. creates an S3 bucket and uploads the files in lab0/data/
+  1. creates an S3 bucket and uploads the files in data/
   2. creates an IAM role that lets the knowledge base read that bucket
   3. creates a managed knowledge base and an S3 data source
   4. syncs (indexes) the files
@@ -19,7 +19,7 @@ from lab_log import STATE_FILE, UPDATES_LOG, start_logging, update_setting
 
 REGION = "us-east-1"
 HERE = Path(__file__).resolve().parent
-DATA_DIR = HERE / "data"
+DATA_DIR = HERE.parent / "data"                     # the shared data/ folder at the course root
 PREFIX = "data"                                   # S3 folder the files go in, and the data source's inclusion prefix
 KB_NAME = "agentcore-lab-kb"
 ROLE_NAME = "AgentCoreLabKnowledgeBaseRole"

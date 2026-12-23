@@ -2,19 +2,19 @@
 
 **Time:** about 15 minutes, most of it waiting for creation and the first sync.
 
-**Goal:** build the document library your agent searches. You'll put the PDF from the `lab0/data/` folder in S3, create an
+**Goal:** build the document library your agent searches. You'll put the PDF from the course's `data/` folder (`Servicing Guide_12-16-26 Final.pdf`) in S3, create an
 Amazon Bedrock **knowledge base** over it, and prove it answers questions. Lab 1 plugs this knowledge base into the agent
 as its `search_documents` tool (your laptop's local index can't travel to the cloud, so the agent needs a hosted one).
 
 | File | What it is |
 |------|------------|
+| `setup_check.py` | Checks your Python, packages and AWS sign-in, and tells you what to fix (run it first) |
 | `create_kb.py` | **Creates everything for you:** S3 bucket, IAM role, knowledge base, data source, and the first sync |
 | `check_kb.py` | Asks your knowledge base a question and prints the passages it finds (no arguments needed) |
 | `sync_kb.py` | Re-syncs the data source after you change the files (same as the console's Sync button) |
 | `delete_kb.py` | Deletes everything `create_kb.py` made (asks first; `--dry-run` only shows what exists). Use it in [lab-cleanup](../lab-cleanup/README.md) |
 | `lab_log.py` | Small helper the scripts share: it copies everything a script prints into a log file |
 | `output/` | Created when you run the scripts: `kb_resources.json` (what was created), one `.log` per script, and `file_updates.log` (edits to other labs' files) |
-| `data/` | The document to index: `Servicing Guide_12-16-26 Final.pdf` |
 
 ## Before you start
 
@@ -34,7 +34,7 @@ It prints each step with the time since it started, plus the IDs and ARNs of eve
 resource in the console. It takes roughly 5 to 10 minutes; the longest waits are the knowledge base becoming active and
 the sync (about 2 minutes for this one document):
 
-1. **S3 bucket:** creates `agentcore-lab-kb-<your-account-id>-us-east-1` (public access blocked) and uploads the files in `lab0/data/` to its `data/` folder
+1. **S3 bucket:** creates `agentcore-lab-kb-<your-account-id>-us-east-1` (public access blocked) and uploads the files in `data/` to its `data/` folder
 2. **IAM role:** creates `AgentCoreLabKnowledgeBaseRole`, which lets the knowledge base read only that bucket's `data/` folder
 3. **Knowledge base:** creates a *managed* knowledge base (AgentCore runs storage, indexing and retrieval for you; no vector database to set up) and an S3 data source
 4. **Sync:** indexes your files and waits until it's finished
@@ -141,7 +141,7 @@ Prefer clicking? Same result, a few more steps.
 ```bash
 export BUCKET=my-agentcore-lab-kb-<your-initials>-<random-digits>
 aws s3 mb s3://$BUCKET --region us-east-1
-aws s3 cp lab0/data/ s3://$BUCKET/data/ --recursive      # run from the agentcore-labs folder
+aws s3 cp data/ s3://$BUCKET/data/ --recursive      # run from the agentcore-labs folder
 aws s3 ls s3://$BUCKET/data/          # you should see the PDF
 ```
 

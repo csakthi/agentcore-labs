@@ -52,7 +52,7 @@ Lab 1, and they print where they got it. To use a different agent, `export AGENT
 ## Step 2: prove the microVM persists within a session
 
 ```bash
-cp lab2/main.py lab2/settings.py RagAgent/app/agent/ && python run_cli.py lab2 deploy   # logs to lab2/output/deploy.log
+cp lab2/main.py lab2/settings.py RagAgent/app/agent/ && python common/run_cli.py lab2 deploy   # logs to lab2/output/deploy.log
 SID=$(python -c "import uuid; print(uuid.uuid4())")
 python lab2/invoke.py $SID      # calls_in_this_vm: 1
 python lab2/invoke.py $SID      # calls_in_this_vm: 2   (same microVM)
@@ -64,7 +64,7 @@ The count climbs inside a session and resets in a new one. Two users can never s
 ## Step 3: stream the answer
 
 ```bash
-cp lab2/main_streaming.py RagAgent/app/agent/main.py && python run_cli.py lab2 deploy
+cp lab2/main_streaming.py RagAgent/app/agent/main.py && python common/run_cli.py lab2 deploy
 python lab2/invoke_stream.py
 ```
 
@@ -84,17 +84,17 @@ The scripts create `lab2/output/` and write to it:
 | `invoke.log`, `invoke_stream.log` | Everything the scripts printed: the ARN and where it came from, the session ID, HTTP status, **trace ID**, request ID, how long the call took, and `calls_in_this_vm` |
 | `calls.jsonl` | One line per call: time, session ID, trace ID, seconds, your prompt and the full response. Handy for comparing calls in the same session with calls in different ones |
 
-The **trace ID** is what you look for in `python run_cli.py lab2 traces runtime list` (and later in Lab 7) to find one specific call.
+The **trace ID** is what you look for in `python common/run_cli.py lab2 traces runtime list` (and later in Lab 7) to find one specific call.
 
 Logs are **added to**, not overwritten: each run starts with a header line such as
 `===== 2026-12-22 20:10:05 | python invoke.py =====`, so you keep the history. Errors are written to the log too. The files
 contain your AWS account number and resource IDs: they aren't secrets, but don't post them publicly. `lab*/output/`
 is in `.gitignore`, so they won't be committed.
 
-**Logs of the `agentcore` commands.** `python run_cli.py lab2 <command>` saves what the command printed to
+**Logs of the `agentcore` commands.** `python common/run_cli.py lab2 <command>` saves what the command printed to
 `lab2/output/<command>.log` (`deploy.log`, `status.log`, `invoke.log`, ...), appended run after run with a timestamp, the
 command and its exit code. We use it because the `agentcore` CLI doesn't log for you, and `agentcore deploy > file` leaves
-the file **empty**: the CLI prints its progress to stderr, which `>` doesn't capture. `run_cli.py` captures both streams.
+the file **empty**: the CLI prints its progress to stderr, which `>` doesn't capture. `common/run_cli.py` captures both streams.
 
 (Not for `agentcore dev`, which is interactive: run that one directly.)
 
@@ -102,7 +102,7 @@ the file **empty**: the CLI prints its progress to stderr, which `>` doesn't cap
 
 1. Wait 16 minutes, then reuse an old session ID. The counter resets: the idle timeout ended the microVM.
 2. Write a file to `/tmp` in one call and read it in the next, within one session and across two.
-3. Send a 10-question burst with 10 different session IDs and look at `python run_cli.py lab2 traces runtime list`. Each ran in its own microVM.
+3. Send a 10-question burst with 10 different session IDs and look at `python common/run_cli.py lab2 traces runtime list`. Each ran in its own microVM.
 
 ## Checkpoint
 

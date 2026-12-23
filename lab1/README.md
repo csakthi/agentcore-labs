@@ -103,22 +103,22 @@ of the tool call change the answer.
    - **Why it works here:** locally the agent runs with *your* AWS credentials. Once it's deployed (next step), it runs as its
      own IAM role, which is why the first deployed call is expected to fail.
 4. **Deploy and call it:**
-   Run these from the `agentcore-labs` folder, using `run_cli.py` (see the note below):
+   Run these from the `agentcore-labs` folder, using `common/run_cli.py` (see the note below):
    ```bash
-   python run_cli.py lab1 build
-   python run_cli.py lab1 deploy      # first run bootstraps CDK and takes a few minutes
-   python run_cli.py lab1 status      # note the Runtime ARN
+   python common/run_cli.py lab1 build
+   python common/run_cli.py lab1 deploy      # first run bootstraps CDK and takes a few minutes
+   python common/run_cli.py lab1 status      # note the Runtime ARN
    python lab1/get_runtime_info.py    # saves the ARN and other details to lab1/output/ (Labs 2 and 6 use them)
-   python run_cli.py lab1 invoke --runtime agent --payload '{"prompt":"What triggers a notice of error?"}'
+   python common/run_cli.py lab1 invoke --runtime agent --payload '{"prompt":"What triggers a notice of error?"}'
    ```
    (`--runtime` is the runtime `name` in `RagAgent/agentcore/agentcore.json`.)
 
-   > **Why `run_cli.py` instead of typing `agentcore ...` directly?** It runs the very same `agentcore` command (inside
+   > **Why `common/run_cli.py` instead of typing `agentcore ...` directly?** It runs the very same `agentcore` command (inside
    > `RagAgent/` for you) and also keeps a copy of everything it prints in `lab1/output/<command>.log`
    > (`build.log`, `deploy.log`, ...), each run with a timestamp and exit code. A deploy prints a lot, then the window
    > scrolls away, and the log is what you look at when something fails or you want to compare two deploys.
    > You can't do this with a plain `agentcore deploy > deploy.log`: the CLI prints its progress to the *error* stream
-   > (stderr), which `>` doesn't capture, so you'd get an **empty file**. `run_cli.py` captures both streams, in order,
+   > (stderr), which `>` doesn't capture, so you'd get an **empty file**. `common/run_cli.py` captures both streams, in order,
    > and creates the `output/` folder if it's missing. Type `agentcore ...` directly whenever you don't need a log.
 
 ## Expected: the first call fails
@@ -134,12 +134,12 @@ this.application.runtime('agent').grant(
 );
 ```
 
-Then `python run_cli.py lab1 deploy` and invoke again.
+Then `python common/run_cli.py lab1 deploy` and invoke again.
 
 To see the denial yourself first, filter the runtime log (it is long JSON, so search for the error):
 
 ```bash
-python run_cli.py lab1 logs runtime --since 10m --query AccessDenied
+python common/run_cli.py lab1 logs runtime --since 10m --query AccessDenied
 ```
 
 It names the **role**, the **action** (`bedrock:Retrieve`) and the **resource** (your knowledge base). That is everything you
@@ -168,16 +168,16 @@ Logs are **added to**, not overwritten: each run starts with a header line such 
 contain your AWS account number and resource IDs: they aren't secrets, but don't post them publicly. `lab*/output/`
 is in `.gitignore`, so they won't be committed.
 
-**Logs of the `agentcore` commands.** `python run_cli.py lab1 <command>` saves what the command printed to
+**Logs of the `agentcore` commands.** `python common/run_cli.py lab1 <command>` saves what the command printed to
 `lab1/output/<command>.log` (`deploy.log`, `status.log`, `invoke.log`, ...), appended run after run with a timestamp, the
 command and its exit code. We use it because the `agentcore` CLI doesn't log for you, and `agentcore deploy > file` leaves
-the file **empty**: the CLI prints its progress to stderr, which `>` doesn't capture. `run_cli.py` captures both streams.
+the file **empty**: the CLI prints its progress to stderr, which `>` doesn't capture. `common/run_cli.py` captures both streams.
 
 (Not for `agentcore dev`, which is interactive: run that one directly.)
 
 ## Break it
 
-1. `python run_cli.py lab1 logs runtime --since 10m`: find the stack trace for the permission error.
+1. `python common/run_cli.py lab1 logs runtime --since 10m`: find the stack trace for the permission error.
 2. Make the entrypoint raise an exception on purpose. What does the caller see? What shows up in the logs?
 3. Change the system prompt, redeploy, confirm the new behaviour. Each config change creates a new immutable Runtime version.
 

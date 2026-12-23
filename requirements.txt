@@ -1,0 +1,8 @@
+# Python packages for the AgentCore labs
+# Install once, inside your virtual environment:  pip install -r requirements.txt
+
+bedrock-agentcore>=1.0      # AgentCore SDK: Memory, Code Interpreter, invoke Runtime (labs 2-7)
+strands-agents>=1.0         # Agent framework used by every lab
+strands-agents-tools>=0.2   # Tools for Strands (Code Interpreter tool in lab 5)
+boto3>=1.40                 # AWS SDK: Knowledge Base, memory, runtime calls (labs 0, 1, 2, lab-cleanup)
+streamlit>=1.40             # Chat window in lab 7

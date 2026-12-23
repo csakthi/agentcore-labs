@@ -90,11 +90,11 @@ Check yourself. You're ready for Lab 1 if you can answer:
 | Your personal AWS account (step 1), with credentials that can call AgentCore and deploy with CDK | `aws sts get-caller-identity` |
 | The AWS CLI, version 2 (any recent version works for the labs) | `aws --version` |
 
-You don't need your own knowledge base yet: [Lab 0](lab0/) creates one from the file in `lab0/data/`.
+You don't need your own knowledge base yet: [Lab 0](lab0/) creates one from the file in `data/`.
 
 ### 4. Install, and create the RagAgent project
 
-Keep the course files (`lab0` to `lab7`, `lab-cleanup`, `setup_check.py` and this `README.md`) together in one folder called
+Keep the course files (`lab0` to `lab7`, `lab-cleanup`, `common`, `data` and this `README.md`) together in one folder called
 **`agentcore-labs`**. You then create the **RagAgent** project *inside* it with the AgentCore CLI. The CLI generates the
 folders that get deployed (`agentcore/` and `app/agent/`); the labs copy their code into it.
 
@@ -110,7 +110,7 @@ export AWS_REGION=us-east-1
 
 # Python environment and packages
 python -m venv .venv && source .venv/bin/activate
-pip install bedrock-agentcore strands-agents strands-agents-tools boto3 streamlit
+pip install -r requirements.txt     # see requirements.txt for what each package is for
 
 # Create the project (this makes the RagAgent folder)
 agentcore create --name RagAgent --template agent-python-strands
@@ -121,8 +121,10 @@ Your folders should now look like this:
 ```
 agentcore-labs/               the course folder
 ├── .venv/                    your Python environment
-├── README.md, setup_check.py, run_cli.py, .streamlit/   (Lab 7's chat theme)
-├── lab0/ ... lab7/           the labs (code and instructions)
+├── README.md, requirements.txt, .streamlit/   (.streamlit is Lab 7's chat theme)
+├── common/                   code shared by the labs: run_cli.py (runs `agentcore` and saves its log)
+├── data/                     the document the knowledge base indexes (the Servicing Guide PDF)
+├── lab0/ ... lab7/           the labs (code and instructions); lab0 also has setup_check.py
 ├── lab-cleanup/              run when you finish: deletes what the labs created
 └── RagAgent/                 created by `agentcore create`
     ├── agentcore/            config and CDK code
@@ -132,7 +134,7 @@ agentcore-labs/               the course folder
 **Where to run commands.**
 - **From `agentcore-labs/`:** every `python ...` script, and every `cp` that copies lab code into the project.
 - **`agentcore ...` commands** (`build`, `deploy`, `status`, `invoke`, `logs`, `traces`): the labs run them **from
-  `agentcore-labs/`** through `python run_cli.py <lab> <command>`, for example `python run_cli.py lab1 deploy`. The helper runs
+  `agentcore-labs/`** through `python common/run_cli.py <lab> <command>`, for example `python common/run_cli.py lab1 deploy`. The helper runs
   the command inside `RagAgent/` for you and **saves everything it prints** to `<lab>/output/<command>.log` (a plain
   `agentcore deploy > file` would save nothing: the CLI prints its progress to stderr). Only `agentcore dev` (interactive) and
   `agentcore create` are run directly, from inside `RagAgent/` and from `agentcore-labs/` respectively.
@@ -145,19 +147,19 @@ Whenever you open a new terminal: `cd agentcore-labs && source .venv/bin/activat
 ### 5. Check your setup
 
 ```bash
-python setup_check.py
+python lab0/setup_check.py
 ```
 
 It checks Python, Node, the CLI, the packages, your AWS identity and your region, and tells you what to fix.
 
 ### You're ready when
 
-- [ ] `python setup_check.py` ends with **All set**
+- [ ] `python lab0/setup_check.py` ends with **All set**
 - [ ] `agentcore --version` prints a version number
 - [ ] `aws sts get-caller-identity` shows your account
 - [ ] You have a personal AWS account, a non-root user, and a budget alert
 - [ ] You've read the three background pages above
-- [ ] You can see `lab0/data/` containing the Servicing Guide PDF
+- [ ] You can see `data/` containing the Servicing Guide PDF
 
 ---
 
@@ -165,7 +167,7 @@ It checks Python, Node, the CLI, the packages, your AWS identity and your region
 
 | Lab | Topic | Time | Runs | You end with |
 |-----|-------|------|------|--------------|
-| [lab0](lab0/) | Create the knowledge base from `lab0/data/` | ~30 min | AWS console + local check | a knowledge base ID your agent can search |
+| [lab0](lab0/) | Create the knowledge base from `data/` | ~30 min | AWS console + local check | a knowledge base ID your agent can search |
 | [lab1](lab1/) | Deploy your RAG agent to Runtime | 2 to 3 hours | local, then **deployed** | agent answering with citations from a deployed endpoint |
 | [lab2](lab2/) | How Runtime works inside | 2 to 3 hours | **deployed** | proof of the session model, streaming answers |
 | [lab3](lab3/) | Short-term memory | 2 to 3 hours | local (SDK) | conversation history that survives restarts |
@@ -187,7 +189,7 @@ two files there and deploy, from the `agentcore-labs` folder:
 
 ```bash
 cp lab1/main.py lab1/settings.py RagAgent/app/agent/
-python run_cli.py lab1 deploy       # runs `agentcore deploy` inside RagAgent and saves the output to lab1/output/deploy.log
+python common/run_cli.py lab1 deploy       # runs `agentcore deploy` inside RagAgent and saves the output to lab1/output/deploy.log
 ```
 
 (Replace `lab1` with the lab you are on.) Check the lab's `settings.py` first: you set the chat model in Lab 1, and the rest
@@ -229,11 +231,11 @@ look there first.
 | [lab4](lab4/README.md#output-folder) | `memory.json` (long-term memory with its strategies), `records.json` (what was extracted) and chat logs |
 | [lab5](lab5/README.md#output-folder) | the **sandbox session ID**, every piece of code that ran, and the code the model wrote |
 | [lab6](lab6/README.md#output-folder) | `e2e_test.log`, `e2e_result.json` and the session and trace IDs of the end-to-end test |
-| [lab7](lab7/README.md#output-folder) | `chat_app.log` and `chat_calls.jsonl` (what the chat app did, and every message with its session and trace IDs) and the logs of the `agentcore logs`, `traces` and `deploy` commands (saved by `run_cli.py`) |
+| [lab7](lab7/README.md#output-folder) | `chat_app.log` and `chat_calls.jsonl` (what the chat app did, and every message with its session and trace IDs) and the logs of the `agentcore logs`, `traces` and `deploy` commands (saved by `common/run_cli.py`) |
 | [lab-cleanup](lab-cleanup/README.md#output-folder) | `leftovers.json`: everything still in your account from the labs, to check before and after cleanup, plus the cleanup logs |
 
 Logs are **added to** on every run, so you keep the history. The `agentcore` commands themselves aren't logged
-automatically; to keep their output run them through `python run_cli.py <lab> <command>`, for example `python run_cli.py lab1 deploy` (a plain `agentcore deploy > file` saves nothing: the CLI prints progress to the error stream). The files contain your account number and resource IDs,
+automatically; to keep their output run them through `python common/run_cli.py <lab> <command>`, for example `python common/run_cli.py lab1 deploy` (a plain `agentcore deploy > file` saves nothing: the CLI prints progress to the error stream). The files contain your account number and resource IDs,
 so don't post them publicly. They're not committed: `lab*/output/` is in `.gitignore`.
 
 ### Choosing a chat model

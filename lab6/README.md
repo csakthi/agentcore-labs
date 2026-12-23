@@ -35,12 +35,12 @@ fails, the agent just never finds a long-term record.
 
 ```bash
 cp lab6/main.py lab6/settings.py RagAgent/app/agent/
-python run_cli.py lab6 deploy       # from the agentcore-labs folder; the output is also saved to lab6/output/deploy.log
+python common/run_cli.py lab6 deploy       # from the agentcore-labs folder; the output is also saved to lab6/output/deploy.log
 ```
 
-> **Why `run_cli.py` and not `agentcore deploy` directly?** It runs the same command inside `RagAgent/` and keeps a copy of
+> **Why `common/run_cli.py` and not `agentcore deploy` directly?** It runs the same command inside `RagAgent/` and keeps a copy of
 > everything it prints in `lab6/output/<command>.log`, with a timestamp and the exit code. A plain `agentcore deploy > file`
-> would save **nothing**: the CLI prints its progress to stderr, which `>` doesn't capture. `run_cli.py` captures both.
+> would save **nothing**: the CLI prints its progress to stderr, which `>` doesn't capture. `common/run_cli.py` captures both.
 > Use it for every `agentcore` command in this lab (except `agentcore dev`, which is interactive).
 
 ## Step 3: permissions (the real lesson)
@@ -57,7 +57,7 @@ for each service the agent calls:
 Call the agent and find the denials. The log is long JSON, so filter it:
 
 ```bash
-python run_cli.py lab6 logs runtime --since 10m --query AccessDenied
+python common/run_cli.py lab6 logs runtime --since 10m --query AccessDenied
 ```
 
 Read each `AccessDeniedException`: it names the **role**, the **action** and often the **resource**. Grant exactly that, in
@@ -120,7 +120,7 @@ module-level dict means it lasts exactly as long as the conversation. Variables 
 | `calls.jsonl` | One line per call: time, user, session, trace ID, seconds, prompt and full response |
 | `invoke.log` | Single calls made with `invoke.py` |
 
-The **trace IDs** are what you use to find each call in `python run_cli.py lab6 traces runtime list`. The checkpoint asks you to confirm
+The **trace IDs** are what you use to find each call in `python common/run_cli.py lab6 traces runtime list`. The checkpoint asks you to confirm
 that turn 2 used Code Interpreter; start with that call's trace ID.
 
 Logs are **added to**, not overwritten: each run starts with a header line such as
@@ -128,7 +128,7 @@ Logs are **added to**, not overwritten: each run starts with a header line such 
 contain your AWS account number and resource IDs: they aren't secrets, but don't post them publicly. `lab*/output/`
 is in `.gitignore`, so they won't be committed.
 
-**Logs of the `agentcore` commands.** `python run_cli.py lab6 <command>` saves what the command printed to
+**Logs of the `agentcore` commands.** `python common/run_cli.py lab6 <command>` saves what the command printed to
 `lab6/output/<command>.log` (`deploy.log`, `logs.log`, `traces.log`, ...), appended run after run with a timestamp, the command
 and its exit code. See the note in Step 2 for why a plain `>` doesn't work.
 
@@ -136,6 +136,6 @@ and its exit code. See the note in Step 2 for why a plain `>` doesn't work.
 
 ## Checkpoint
 
-- [ ] Turn 2 used Code Interpreter (confirm in `python run_cli.py lab6 traces runtime list`)
+- [ ] Turn 2 used Code Interpreter (confirm in `python common/run_cli.py lab6 traces runtime list`)
 - [ ] Session B knew facts from session A without replaying session A
 - [ ] You can trace one request through all three services in the logs

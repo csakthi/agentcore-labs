@@ -1,9 +1,9 @@
 """Run an `agentcore` command and keep a log of everything it prints.
-Usage: python run_cli.py <lab> <agentcore arguments...>
+Usage: python common/run_cli.py <lab> <agentcore arguments...>
 
-  python run_cli.py lab1 deploy                         ->  lab1/output/deploy.log
-  python run_cli.py lab1 status                         ->  lab1/output/status.log
-  python run_cli.py lab6 logs runtime --since 1h        ->  lab6/output/logs.log
+  python common/run_cli.py lab1 deploy                         ->  lab1/output/deploy.log
+  python common/run_cli.py lab1 status                         ->  lab1/output/status.log
+  python common/run_cli.py lab6 logs runtime --since 1h        ->  lab6/output/logs.log
 
 It runs the command inside the RagAgent folder (wherever you start it from), shows the output as usual, and also appends
 it to <lab>/output/<command>.log with a header, the exit code and how long it took.
@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-COURSE = Path(__file__).resolve().parent
+COURSE = Path(__file__).resolve().parent.parent      # the agentcore-labs folder (this file lives in common/)
 PROJECT = COURSE / "RagAgent"
 
 if len(sys.argv) < 3 or not (COURSE / sys.argv[1]).is_dir():

@@ -1,5 +1,5 @@
 """Run this after the one-time setup. It checks your machine and prints what (if anything) to fix.
-Usage: python setup_check.py"""
+Usage: python lab0/setup_check.py"""
 import importlib.util, shutil, subprocess, sys
 
 problems = []

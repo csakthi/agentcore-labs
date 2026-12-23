@@ -14,11 +14,11 @@
 
 ```bash
 # from the agentcore-labs folder. Each run is also saved to lab7/output/logs.log or traces.log
-python run_cli.py lab7 logs runtime --since 1h
-python run_cli.py lab7 logs runtime --since 1h --level error
-python run_cli.py lab7 logs runtime --since 1h --query "timeout"
-python run_cli.py lab7 traces runtime list --since 30m
-python run_cli.py lab7 traces runtime get <trace-id>
+python common/run_cli.py lab7 logs runtime --since 1h
+python common/run_cli.py lab7 logs runtime --since 1h --level error
+python common/run_cli.py lab7 logs runtime --since 1h --query "timeout"
+python common/run_cli.py lab7 traces runtime list --since 30m
+python common/run_cli.py lab7 traces runtime get <trace-id>
 
 # a live tail never ends, so run that one directly, inside the project:
 (cd RagAgent && agentcore logs runtime)
@@ -46,7 +46,7 @@ Lab 6's `SANDBOXES` never stopped a sandbox. `lab7/main.py` fixes that: each use
 `reap_idle_sandboxes()` stops any sandbox unused for `IDLE_SECONDS`. Deploy it and compare:
 
 ```bash
-cp lab7/main.py lab7/settings.py RagAgent/app/agent/ && python run_cli.py lab7 deploy   # logs to lab7/output/deploy.log
+cp lab7/main.py lab7/settings.py RagAgent/app/agent/ && python common/run_cli.py lab7 deploy   # logs to lab7/output/deploy.log
 ```
 
 ## Step 3: chat with your agent in a web page
@@ -55,7 +55,7 @@ So far you called the agent from scripts. `chat_app.py` is a small [Streamlit](h
 the way a real user would meet it. Deploy the Lab 7 agent first (Step 2), then, from the `agentcore-labs` folder:
 
 ```bash
-pip install streamlit                 # once
+pip install -r requirements.txt       # once (streamlit is listed there)
 streamlit run lab7/chat_app.py        # opens http://localhost:8501 in your browser; stop it with Ctrl+C
 ```
 
@@ -70,7 +70,7 @@ a **Download transcript** button, and an **App log** panel that shows the last l
 What to look at:
 - **The sidebar shows the session ID.** Every message in one conversation uses it, so it's one microVM, one sandbox and one
   short-term memory thread (Labs 2, 3 and 6). **New conversation** makes a new UUID: a fresh session.
-- **Each answer shows how long it took and its trace ID.** Take one into `python run_cli.py lab7 traces runtime get <trace-id>`
+- **Each answer shows how long it took and its trace ID.** Take one into `python common/run_cli.py lab7 traces runtime get <trace-id>`
   and find the same call you're looking at (Step 1).
 - **The user ID is the memory actor.** Tell the agent "I prefer answers as short checklists", click **New conversation**,
   and ask something new. The preference should carry over: that's long-term memory (Lab 4). Change the user ID to
@@ -93,7 +93,7 @@ The chat app writes two files: `output/chat_app.log` tells the story (app starte
 finish with the HTTP status, seconds, trace ID, **request ID** and the start of the answer, and every error with its details),
 and `output/chat_calls.jsonl` has one line per message with the time, user ID, session ID, trace ID, seconds, your prompt and
 the full response. The log is also shown in the app (sidebar → **App log**). The folder also holds what the `agentcore` commands printed, saved by
-`run_cli.py`: `logs.log`, `traces.log` and `deploy.log`, each run with a timestamp and exit code. They contain your account
+`common/run_cli.py`: `logs.log`, `traces.log` and `deploy.log`, each run with a timestamp and exit code. They contain your account
 number and resource IDs, so don't post them publicly (`lab*/output/` is in `.gitignore`).
 
 ## Capstone (pick at least three; write a prediction for each before you build it)
@@ -113,10 +113,10 @@ You've finished when you can draw the request path for one question from memory 
 |---------|--------------|-----|
 | `agentcore --version` errors | old pip starter toolkit's `agentcore` first on PATH | `pip uninstall bedrock-agentcore-starter-toolkit`, new terminal |
 | Works in `agentcore dev`, fails after deploy | local runs use your credentials; deployed runs use the Runtime role | grant the missing action to the execution role |
-| The agent answers "I don't know" or forgets everything | the Runtime role lacks a permission (knowledge base, memory or Code Interpreter) | `python run_cli.py lab7 logs runtime --since 10m --query AccessDenied`, then grant the action it names (Lab 6, Step 3) |
+| The agent answers "I don't know" or forgets everything | the Runtime role lacks a permission (knowledge base, memory or Code Interpreter) | `python common/run_cli.py lab7 logs runtime --since 10m --query AccessDenied`, then grant the action it names (Lab 6, Step 3) |
 | `Input should be a valid string` for the `query` argument in the logs | the model sent a nested object as the tool argument; Strands rejects it and the model usually retries | harmless if the retry works; a stronger chat model avoids it |
 | Port already in use | another local Runtime is running | `agentcore dev --port 8081` |
-| Deploy fails | CDK bootstrap or validation error | `python run_cli.py lab7 build --debug`, then `python run_cli.py lab7 deploy --debug` |
+| Deploy fails | CDK bootstrap or validation error | `python common/run_cli.py lab7 build --debug`, then `python common/run_cli.py lab7 deploy --debug` |
 | `ValidationException` on session ID | ID too short | use a UUID (36 characters) |
 | Long-term records empty | extraction unfinished, or namespace mismatch | wait a minute; match the namespace exactly, slashes included |
 | Agent forgets turns within a session | batched messages never flushed | use the session manager in a `with` block |

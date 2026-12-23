@@ -20,8 +20,8 @@ Run these from the `agentcore-labs` folder, in this order:
 
 ```bash
 python lab-cleanup/check_cleanup.py       # 1. read-only: what exists now? (the "before" picture)
-python run_cli.py lab-cleanup remove all --yes
-python run_cli.py lab-cleanup deploy --yes   # 2. deploying the empty project tears down the stack
+python common/run_cli.py lab-cleanup remove all --yes
+python common/run_cli.py lab-cleanup deploy --yes   # 2. deploying the empty project tears down the stack
 python lab-cleanup/cleanup_memories.py    # 3. deletes the Lab 3 and Lab 4 memories (asks first)
 python lab0/delete_kb.py                  # 4. deletes the knowledge base, its bucket and its role (asks first)
 python lab-cleanup/check_cleanup.py       # 5. read-only: lists anything still left (the "after" picture)
@@ -45,7 +45,7 @@ The scripts create `lab-cleanup/output/` and write to it:
 | `leftovers.json` | The same inventory as data. Run `check_cleanup.py` before and after cleaning up and compare |
 | `cleanup_memories.log` | Which memories it found (ID and ARN), your `yes` or `no` answer and each deletion |
 | `file_updates.log` | The settings it reset after deleting the memories |
-| `remove.log`, `deploy.log` | What the `agentcore` teardown commands printed (saved by `run_cli.py`) |
+| `remove.log`, `deploy.log` | What the `agentcore` teardown commands printed (saved by `common/run_cli.py`) |
 
 Logs are **added to**, not overwritten: each run starts with a header line such as
 `===== 2026-12-22 20:10:05 | python check_cleanup.py =====`, so you keep the history. Errors are written to the log too. The files
