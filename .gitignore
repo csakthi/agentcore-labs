@@ -1,0 +1,7 @@
+lab*/output/
+.venv/
+__pycache__/
+.DS_Store
+# created by `agentcore create`; students generate it themselves
+RagAgent/
+.streamlit/
